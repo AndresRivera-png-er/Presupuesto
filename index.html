@@ -3,45 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Presupuestos y Clientes</title>
+    <title>Sistema Avanzado de Presupuestos - LocalStorage</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
     <div class="flex h-screen overflow-hidden">
-        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex">
+        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex shrink-0">
             <div class="p-5">
                 <div class="flex items-center gap-3 px-2 py-3 border-b border-slate-700 mb-5">
                     <i class="fa-solid fa-file-invoice-dollar text-2xl text-indigo-400"></i>
-                    <span class="text-xl font-bold tracking-wider">PresuApp</span>
+                    <span class="text-xl font-bold tracking-wider">PresuApp Pro</span>
                 </div>
                 <nav class="space-y-1">
-                    <button onclick="switchTab('presupuestos')" id="btn-presupuestos" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg bg-indigo-600 text-white font-medium transition">
+                    <button onclick="switchTab('presupuestos')" id="btn-presupuestos" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg bg-indigo-600 text-white font-medium transition cursor-pointer">
                         <i class="fa-solid fa-calculator w-5"></i> Crear Presupuesto
                     </button>
-                    <button onclick="switchTab('clientes')" id="btn-clientes" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition">
+                    <button onclick="switchTab('clientes')" id="btn-clientes" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
                         <i class="fa-solid fa-users w-5"></i> Clientes
                     </button>
-                    <button onclick="switchTab('articulos')" id="btn-articulos" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-box-open w-5"></i> Artículos / Servicios
-                    </button>
-                    <button onclick="switchTab('configuracion')" id="btn-configuracion" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition">
-                        <i class="fa-solid fa-gear w-5"></i> Configuración Empresa
+                    <button onclick="switchTab('articulos')" id="btn-articulos" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                        <i class="fa-solid fa-box-open w-5"></i> Inventario de Artículos
                     </button>
                 </nav>
             </div>
             <div class="p-4 border-t border-slate-800 text-xs text-slate-500 text-center">
-                &copy; 2026 - Sistema de Gestión
+                &copy; 2026 - Almacenamiento Local Activo
             </div>
         </aside>
 
         <main class="flex-1 flex flex-col overflow-y-auto bg-slate-100">
-            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shrink-0">
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shrink-0 sticky top-0 z-10">
                 <h1 id="page-title" class="text-2xl font-bold text-slate-900">Crear Presupuesto</h1>
-                <div class="flex items-center gap-2 text-sm text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
-                    <i class="fa-solid fa-calendar-days text-indigo-500"></i>
-                    <span id="current-date"></span>
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2 text-sm text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
+                        <i class="fa-solid fa-calendar-days text-indigo-500"></i>
+                        <span id="current-date"></span>
+                    </div>
+                    <button onclick="openConfigModal()" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 p-2.5 rounded-full border border-slate-200 transition cursor-pointer" title="Configuración de la Empresa">
+                        <i class="fa-solid fa-gear text-lg"></i>
+                    </button>
                 </div>
             </header>
 
@@ -49,36 +51,51 @@
 
                 <section id="view-presupuestos" class="tab-view space-y-6">
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-xs border border-slate-200 space-y-4">
-                            <h3 class="text-lg font-semibold text-slate-900 border-b border-slate-100 pb-2">Datos del Presupuesto</h3>
+                        
+                        <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-xs border border-slate-200 space-y-4 self-start">
+                            <h3 class="text-lg font-semibold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-magnifying-glass text-indigo-500 text-sm"></i> Buscar y Añadir
+                            </h3>
                             
                             <div>
-                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Seleccionar Cliente</label>
-                                <select id="pres-cliente" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">1. Buscar Cliente</label>
+                                <div class="relative mb-2">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                                        <i class="fa-solid fa-user-lens text-xs"></i>
+                                    </span>
+                                    <input type="text" id="search-cliente-input" oninput="filtrarClientesPresupuesto()" class="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Escribe nombre o NIT...">
+                                </div>
+                                <select id="pres-cliente" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
                                     <option value="">-- Seleccione un cliente --</option>
                                 </select>
                             </div>
 
                             <hr class="border-slate-100">
 
-                            <h3 class="text-base font-semibold text-slate-900 pt-2">Añadir Artículo</h3>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Seleccionar Artículo</label>
-                                <select id="pres-articulo" onchange="updatePrecioSugerido()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">2. Buscar Artículo</label>
+                                <div class="relative mb-2">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
+                                        <i class="fa-solid fa-barcode text-xs"></i>
+                                    </span>
+                                    <input type="text" id="search-articulo-input" oninput="filtrarArticulosPresupuesto()" class="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Escribe nombre o código EAN...">
+                                </div>
+                                <select id="pres-articulo" onchange="updatePrecioSugerido()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
                                     <option value="">-- Seleccione un artículo --</option>
                                 </select>
                             </div>
+                            
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Precio Unitario</label>
-                                    <input type="number" id="pres-precio" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="0.00">
+                                    <input type="number" id="pres-precio" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="0.00">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Cantidad</label>
-                                    <input type="number" id="pres-cantidad" value="1" min="1" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                                    <input type="number" id="pres-cantidad" value="1" min="1" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
                                 </div>
                             </div>
-                            <button onclick="agregarArticuloAlPresupuesto()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2">
+                            <button onclick="agregarArticuloAlPresupuesto()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2 cursor-pointer">
                                 <i class="fa-solid fa-plus"></i> Agregar al Presupuesto
                             </button>
                         </div>
@@ -86,13 +103,19 @@
                         <div class="lg:col-span-2 bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
                             <div class="p-8 flex-1" id="invoice-print-area">
                                 <div class="flex justify-between items-start border-b-2 border-slate-100 pb-6 mb-6">
-                                    <div>
-                                        <h2 id="preview-emp-nombre" class="text-xl font-bold text-slate-900">Nombre de la Empresa</h2>
-                                        <p class="text-sm text-slate-500 flex items-center gap-1 mt-1"><i class="fa-solid fa-id-card text-xs"></i> NIT: <span id="preview-emp-nit">-</span></p>
-                                        <p class="text-xs text-slate-500 mt-1">
-                                            <span id="preview-emp-dir">-</span>, <span id="preview-emp-ciudad">-</span>
-                                        </p>
-                                        <p class="text-xs text-slate-500"><i class="fa-solid fa-phone text-xs"></i> Tel: <span id="preview-emp-tel">-</span> | <i class="fa-solid fa-envelope text-xs"></i> <span id="preview-emp-email">-</span></p>
+                                    <div class="flex items-start gap-4">
+                                        <div id="wrapper-preview-logo" class="w-16 h-16 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                                            <i id="fallback-logo-icon" class="fa-solid fa-building text-2xl text-slate-400"></i>
+                                            <img id="preview-emp-logo" class="w-full h-full object-contain hidden" alt="Logo">
+                                        </div>
+                                        <div>
+                                            <h2 id="preview-emp-nombre" class="text-xl font-bold text-slate-900">Nombre de la Empresa</h2>
+                                            <p class="text-sm text-slate-500 flex items-center gap-1 mt-1"><i class="fa-solid fa-id-card text-xs"></i> NIT: <span id="preview-emp-nit">-</span></p>
+                                            <p class="text-xs text-slate-500 mt-1">
+                                                <span id="preview-emp-dir">-</span>, <span id="preview-emp-ciudad">-</span>
+                                            </p>
+                                            <p class="text-xs text-slate-500"><i class="fa-solid fa-phone text-xs"></i> Tel: <span id="preview-emp-tel">-</span> | <i class="fa-solid fa-envelope text-xs"></i> <span id="preview-emp-email">-</span></p>
+                                        </div>
                                     </div>
                                     <div class="text-right">
                                         <span class="bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded text-sm uppercase tracking-wider">PRESUPUESTO</span>
@@ -118,7 +141,7 @@
                                 <table class="w-full text-left text-sm mb-6">
                                     <thead>
                                         <tr class="border-b border-slate-300 text-slate-400 font-semibold text-xs tracking-wider uppercase">
-                                            <th class="py-2">Descripción</th>
+                                            <th class="py-2">Descripción / EAN</th>
                                             <th class="py-2 text-center w-20">Cant.</th>
                                             <th class="py-2 text-right w-32">Precio Unit.</th>
                                             <th class="py-2 text-right w-32">Total</th>
@@ -162,10 +185,10 @@
                             </div>
 
                             <div class="bg-slate-50 border-t border-slate-200 px-8 py-4 flex justify-between">
-                                <button onclick="limpiarPresupuesto()" class="text-sm font-medium text-rose-600 hover:text-rose-700 transition">
+                                <button onclick="limpiarPresupuesto()" class="text-sm font-medium text-rose-600 hover:text-rose-700 transition cursor-pointer">
                                     <i class="fa-solid fa-trash-can"></i> Limpiar todo
                                 </button>
-                                <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2">
+                                <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-print"></i> Imprimir o Guardar PDF
                                 </button>
                             </div>
@@ -207,7 +230,7 @@
                                 <input type="email" id="cli-email" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
                             </div>
                             <div class="md:col-span-3 flex justify-end pt-2">
-                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition flex items-center gap-2">
+                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition flex items-center gap-2 cursor-pointer">
                                     <i class="fa-solid fa-user-plus"></i> Registrar Cliente
                                 </button>
                             </div>
@@ -216,7 +239,7 @@
 
                     <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
                         <div class="p-5 border-b border-slate-100">
-                            <h4 class="font-bold text-slate-900">Listado de Clientes</h4>
+                            <h4 class="font-bold text-slate-900">Listado de Clientes Registrados</h4>
                         </div>
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-sm whitespace-nowrap">
@@ -229,8 +252,7 @@
                                         <th class="p-4 text-center">Acciones</th>
                                     </tr>
                                 </thead>
-                                <tbody id="tabla-clientes" class="divide-y divide-slate-100">
-                                    </tbody>
+                                <tbody id="tabla-clientes" class="divide-y divide-slate-100"></tbody>
                             </table>
                         </div>
                     </div>
@@ -239,98 +261,43 @@
 
                 <section id="view-articulos" class="tab-view hidden space-y-6">
                     <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200">
-                        <h3 class="text-lg font-bold text-slate-900 mb-4">Añadir Nuevo Artículo / Servicio</h3>
-                        <form id="form-articulo" onsubmit="guardarArticulo(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <h3 class="text-lg font-bold text-slate-900 mb-4">Añadir Nuevo Artículo al Inventario</h3>
+                        <form id="form-articulo" onsubmit="guardarArticulo(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Código EAN / Barras</label>
+                                <input type="text" id="art-ean" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej. 770123456789">
+                            </div>
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Descripción del Artículo o Servicio</label>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Descripción del Artículo / Servicio</label>
                                 <input type="text" id="art-nombre" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej. Computador Portátil Asus X515">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Precio Unitario (Antes de IVA)</label>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Precio Base (Antes de IVA)</label>
                                 <input type="number" id="art-precio" required min="0" step="any" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="0.00">
                             </div>
-                            <div class="md:col-span-3 flex justify-end pt-2">
-                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition flex items-center gap-2">
-                                    <i class="fa-solid fa-plus"></i> Guardar Artículo
+                            <div class="md:col-span-4 flex justify-end pt-2">
+                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition flex items-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i> Guardar en Inventario
                                 </button>
                             </div>
                         </form>
                     </div>
 
-                    <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden max-w-2xl">
+                    <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden max-w-4xl">
                         <div class="p-5 border-b border-slate-100">
-                            <h4 class="font-bold text-slate-900">Inventario Base</h4>
+                            <h4 class="font-bold text-slate-900">Inventario Base Existente</h4>
                         </div>
                         <table class="w-full text-left text-sm">
                             <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
                                 <tr>
-                                    <th class="p-4">Descripción</th>
+                                    <th class="p-4 w-44">Código EAN</th>
+                                    <th class="p-4">Descripción del Artículo</th>
                                     <th class="p-4 text-right">Precio Base</th>
                                     <th class="p-4 text-center w-24">Acciones</th>
                                 </tr>
                             </thead>
-                            <tbody id="tabla-articulos" class="divide-y divide-slate-100">
-                                </tbody>
+                            <tbody id="tabla-articulos" class="divide-y divide-slate-100"></tbody>
                         </table>
-                    </div>
-                </section>
-
-
-                <section id="view-configuracion" class="tab-view hidden space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200 space-y-4">
-                            <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2"><i class="fa-solid fa-building text-indigo-500"></i> Datos de Nuestra Empresa</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="sm:col-span-2">
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">Nombre Comercial / Razón Social</label>
-                                    <input type="text" id="emp-nombre" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">NIT</label>
-                                    <input type="text" id="emp-nit" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">Teléfono</label>
-                                    <input type="text" id="emp-tel" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">Dirección</label>
-                                    <input type="text" id="emp-dir" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">Ciudad</label>
-                                    <input type="text" id="emp-ciudad" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">Código Postal</label>
-                                    <input type="text" id="emp-cp" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">Email de Contacto</label>
-                                    <input type="email" id="emp-email" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200 flex flex-col justify-between">
-                            <div class="space-y-4">
-                                <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-2"><i class="fa-solid fa-gavel text-indigo-500"></i> Notas y Cláusulas del Presupuesto</h3>
-                                <div>
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">Tiempos y Condiciones de Garantía</label>
-                                    <textarea id="nota-garantia" rows="4" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej: Este presupuesto cuenta con 1 año de garantía sobre defectos de fábrica..."></textarea>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-medium text-slate-600 mb-1">Exclusiones de Garantía</label>
-                                    <textarea id="nota-exclusiones" rows="4" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej: La garantía no cubre daños causados por fluctuaciones eléctricas, humedad o mal uso..."></textarea>
-                                </div>
-                            </div>
-
-                            <div class="flex justify-end pt-4 border-t border-slate-100 mt-4">
-                                <button onclick="guardarConfiguracion()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-6 py-2.5 rounded-lg transition flex items-center gap-2">
-                                    <i class="fa-solid fa-floppy-disk"></i> Guardar Todo la Configuración
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 </section>
 
@@ -338,354 +305,169 @@
         </main>
     </div>
 
+    <div id="config-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-50 transition-opacity">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-building text-indigo-400"></i> Configuración de Datos de Empresa</h3>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white transition cursor-pointer text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-6">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Nombre Comercial / Razón Social</label>
+                        <input type="text" id="emp-nombre" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">URL del Logo de la Empresa</label>
+                        <input type="url" id="emp-logo-url" oninput="previewLogoChange(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="https://ejemplo.com/mi-logo.png o Base64 Data">
+                        <p class="text-[10px] text-slate-400 mt-1">Inserta un enlace directo de tu logo para que se renderice en el presupuesto.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">NIT</label>
+                        <input type="text" id="emp-nit" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Teléfono</label>
+                        <input type="text" id="emp-tel" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Dirección</label>
+                        <input type="text" id="emp-dir" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Ciudad</label>
+                        <input type="text" id="emp-ciudad" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Código Postal</label>
+                        <input type="text" id="emp-cp" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Email de Contacto</label>
+                        <input type="email" id="emp-email" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    </div>
+                </div>
+
+                <hr class="border-slate-200">
+
+                <div class="space-y-4">
+                    <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-gavel text-indigo-500"></i> Notas y Cláusulas del Presupuesto</h4>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Tiempos y Condiciones de Garantía</label>
+                        <textarea id="nota-garantia" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej: 1 año de garantía..."></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">Exclusiones de Garantía</label>
+                        <textarea id="nota-exclusiones" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej: No cubre humedad ni golpes..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex justify-end gap-3">
+                <button onclick="closeConfigModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 cursor-pointer">Cancelar</button>
+                <button onclick="guardarConfiguracion()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk"></i> Guardar Todo
+                </button>
+            </div>
+        </div>
+    </div>
+
+
     <style>
-        @print {
-            body { background: white; color: black; }
-            .print\:hidden, aside, header, .content-area > :not(#view-presupuestos), #view-presupuestos > :first-child, .bg-slate-50 {
+        @media print {
+            body { background: white !important; color: black !important; }
+            aside, header, .print\:hidden, #config-modal, 
+            #view-presupuestos > div > div:first-child,
+            .bg-slate-50, .bg-slate-100 {
                 display: none !important;
             }
             main { overflow: visible !important; height: auto !important; background: transparent !important; }
-            .content-area { p: 0 !important; max-width: 100% !important; }
-            #invoice-print-area { border: none !important; p: 0 !important; box-shadow: none !important; }
+            .content-area { padding: 0 !important; max-width: 100% !important; width: 100% !important; }
+            #invoice-print-area { border: none !important; padding: 0 !important; box-shadow: none !important; width: 100% !important; }
+            tr { page-break-inside: avoid; }
         }
     </style>
 
     <script>
-        // --- ESTADO GLOBAL DE LA APP (Bases de datos simuladas en LocalStorage) ---
+        // --- BASE DE DATOS LOCALSTORAGE ---
         let clientes = JSON.parse(localStorage.getItem('db_clientes')) || [];
         let articulos = JSON.parse(localStorage.getItem('db_articulos')) || [];
         let configEmpresa = JSON.parse(localStorage.getItem('db_config')) || {
-            nombre: 'Mi Empresa S.A.S.', nit: '900.123.456-1', tel: '300 123 4567',
+            nombre: 'Mi Empresa S.A.S.', logoUrl: '', nit: '900.123.456-1', tel: '300 123 4567',
             dir: 'Calle 10 # 5-20', ciudad: 'Mosquera', cp: '250040', email: 'contacto@miempresa.com',
-            garantia: 'Garantía estándar de 6 meses en piezas y mano de obra.',
-            exclusiones: 'No cubre golpes, humedad o manipulación de terceros no autorizados.'
-        };
-        
-        // Estructura temporal del presupuesto activo
-        let presupuestoActual = {
-            clienteId: '',
-            items: [] // { articuloId, descripcion, cantidad, precioUnitario }
+            garantia: 'Garantía estándar de 6 meses en piezas y mano de obra válida desde la entrega.',
+            exclusiones: 'La garantía queda anulada si el producto muestra señales de humedad, golpes o manipulación ajena.'
         };
 
-        // --- INICIALIZACIÓN ---
+        // Estado transitorio del presupuesto
+        let presupuestoActual = {
+            clienteId: '',
+            items: [] // { descripcion, cantidad, precioUnitario, ean }
+        };
+
+        // --- INICIALIZACIÓN DE LA APP ---
         document.addEventListener('DOMContentLoaded', () => {
-            // Setea fecha actual
+            // Setea fecha actual en el banner superior e interno
             const hoy = new Date();
             document.getElementById('current-date').innerText = hoy.toLocaleDateString('es-CO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
             document.getElementById('preview-pres-fecha').innerText = hoy.toLocaleDateString('es-CO');
 
-            // Cargar datos en inputs de configuración
+            // Cargar configuraciones iniciales
             cargarInputsConfig();
-            
-            // Renderizar vistas e interactividad
             renderAll();
 
-            // Escuchar cambios en la selección de cliente en el presupuesto
+            // Escuchar el evento de cambio de cliente
             document.getElementById('pres-cliente').addEventListener('change', (e) => {
                 presupuestoActual.clienteId = e.target.value;
                 actualizarVistaPreviaCliente();
             });
         });
 
-        // --- MANEJO DE VISTAS (Pestañas) ---
+        // --- SISTEMA DE PESTAÑAS ---
         function switchTab(tabId) {
-            // Ocultar todas las secciones
             document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
-            // Quitar estilos activos de botones
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('bg-indigo-600', 'text-white', 'font-medium');
                 btn.classList.add('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
             });
 
-            // Mostrar sección seleccionada
             document.getElementById(`view-${tabId}`).classList.remove('hidden');
-            
-            // Activar botón respectivo
             const activeBtn = document.getElementById(`btn-${tabId}`);
-            activeBtn.classList.add('bg-indigo-600', 'text-white', 'font-medium');
-            activeBtn.classList.remove('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
-
-            // Cambiar título superior
-            const titles = { presupuestos: 'Crear Presupuesto', clientes: 'Gestión de Clientes', articulos: 'Inventario de Artículos', configuracion: 'Configuración de Empresa y Garantías' };
-            document.getElementById('page-title').innerText = titles[tabId];
-        }
-
-        // --- FUNCIONES RENDERIZADORAS ---
-        function renderAll() {
-            renderClientes();
-            renderArticulos();
-            renderSelectoresPresupuesto();
-            actualizarVistaPreviaEmpresa();
-            actualizarTablaPresupuesto();
-        }
-
-        function renderClientes() {
-            const tbody = document.getElementById('tabla-clientes');
-            tbody.innerHTML = '';
-            
-            if(clientes.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">No hay clientes guardados.</td></tr>`;
-                return;
+            if(activeBtn) {
+                activeBtn.classList.add('bg-indigo-600', 'text-white', 'font-medium');
+                activeBtn.classList.remove('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
             }
 
-            clientes.forEach((cli, index) => {
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="p-4 font-mono text-xs font-semibold text-slate-600">${cli.nit}</td>
-                        <td class="p-4 font-medium text-slate-900">${cli.nombre}</td>
-                        <td class="p-4 text-slate-500 text-xs">${cli.dir} (${cli.ciudad})</td>
-                        <td class="p-4 text-xs text-slate-500">${cli.tel} <br> <span class="text-indigo-500">${cli.email}</span></td>
-                        <td class="p-4 text-center">
-                            <button onclick="eliminarElemento('clientes', ${index})" class="text-rose-500 hover:text-rose-700 p-1"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            });
+            const titles = { presupuestos: 'Crear Presupuesto', clientes: 'Gestión de Clientes', articulos: 'Inventario de Artículos' };
+            document.getElementById('page-title').innerText = titles[tabId] || 'Panel Principal';
         }
 
-        function renderArticulos() {
-            const tbody = document.getElementById('tabla-articulos');
-            tbody.innerHTML = '';
-
-            if(articulos.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-slate-400 italic">No hay artículos guardados.</td></tr>`;
-                return;
-            }
-
-            articulos.forEach((art, index) => {
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="p-4 font-medium text-slate-800">${art.nombre}</td>
-                        <td class="p-4 text-right font-mono text-slate-900">${formatearMoneda(art.precio)}</td>
-                        <td class="p-4 text-center">
-                            <button onclick="eliminarElemento('articulos', ${index})" class="text-rose-500 hover:text-rose-700 p-1"><i class="fa-solid fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            });
+        // --- CONTROLADORES DE MODAL MODERNO ---
+        function openConfigModal() {
+            document.getElementById('config-modal').classList.remove('hidden');
+        }
+        function closeConfigModal() {
+            document.getElementById('config-modal').classList.add('hidden');
         }
 
-        function renderSelectoresPresupuesto() {
+        // --- FILTROS Y BUSCADORES DE LA PANTALLA PRINCIPAL ---
+        function filtrarClientesPresupuesto() {
+            const busqueda = document.getElementById('search-cliente-input').value.toLowerCase().trim();
             const selectCli = document.getElementById('pres-cliente');
-            const selectArt = document.getElementById('pres-articulo');
-
-            // Mantener valores seleccionados si existen
-            const currentCli = selectCli.value;
-
+            
             selectCli.innerHTML = '<option value="">-- Seleccione un cliente --</option>';
             clientes.forEach((c, index) => {
-                selectCli.innerHTML += `<option value="${index}">${c.nombre} [NIT: ${c.nit}]</option>`;
+                if (c.nombre.toLowerCase().includes(busqueda) || c.nit.includes(busqueda)) {
+                    selectCli.innerHTML += `<option value="${index}">${c.nombre} [NIT: ${c.nit}]</option>`;
+                }
             });
-            selectCli.value = currentCli;
+        }
 
+        function filtrarArticulosPresupuesto() {
+            const busqueda = document.getElementById('search-articulo-input').value.toLowerCase().trim();
+            const selectArt = document.getElementById('pres-articulo');
+            
             selectArt.innerHTML = '<option value="">-- Seleccione un artículo --</option>';
             articulos.forEach((a, index) => {
-                selectArt.innerHTML += `<option value="${index}">${a.nombre}</option>`;
-            });
-        }
-
-        // --- GESTIÓN DE DATOS (CRUD) ---
-        function guardarCliente(e) {
-            e.preventDefault();
-            const nuevoCli = {
-                nit: document.getElementById('cli-nit').value.trim(),
-                nombre: document.getElementById('cli-nombre').value.trim(),
-                dir: document.getElementById('cli-dir').value.trim(),
-                cp: document.getElementById('cli-cp').value.trim(),
-                ciudad: document.getElementById('cli-ciudad').value.trim(),
-                tel: document.getElementById('cli-tel').value.trim(),
-                email: document.getElementById('cli-email').value.trim()
-            };
-
-            clientes.push(nuevoCli);
-            localStorage.setItem('db_clientes', JSON.stringify(clientes));
-            document.getElementById('form-cliente').reset();
-            renderAll();
-        }
-
-        function guardarArticulo(e) {
-            e.preventDefault();
-            const nuevoArt = {
-                nombre: document.getElementById('art-nombre').value.trim(),
-                precio: parseFloat(document.getElementById('art-precio').value)
-            };
-
-            articulos.push(nuevoArt);
-            localStorage.setItem('db_articulos', JSON.stringify(articulos));
-            document.getElementById('form-articulo').reset();
-            renderAll();
-        }
-
-        function cargarInputsConfig() {
-            document.getElementById('emp-nombre').value = configEmpresa.nombre;
-            document.getElementById('emp-nit').value = configEmpresa.nit;
-            document.getElementById('emp-tel').value = configEmpresa.tel;
-            document.getElementById('emp-dir').value = configEmpresa.dir;
-            document.getElementById('emp-ciudad').value = configEmpresa.ciudad;
-            document.getElementById('emp-cp').value = configEmpresa.cp;
-            document.getElementById('emp-email').value = configEmpresa.email;
-            document.getElementById('nota-garantia').value = configEmpresa.garantia;
-            document.getElementById('nota-exclusiones').value = configEmpresa.exclusiones;
-        }
-
-        function guardarConfiguracion() {
-            configEmpresa = {
-                nombre: document.getElementById('emp-nombre').value.trim(),
-                nit: document.getElementById('emp-nit').value.trim(),
-                tel: document.getElementById('emp-tel').value.trim(),
-                dir: document.getElementById('emp-dir').value.trim(),
-                ciudad: document.getElementById('emp-ciudad').value.trim(),
-                cp: document.getElementById('emp-cp').value.trim(),
-                email: document.getElementById('emp-email').value.trim(),
-                garantia: document.getElementById('nota-garantia').value.trim(),
-                exclusiones: document.getElementById('nota-exclusiones').value.trim()
-            };
-            localStorage.setItem('db_config', JSON.stringify(configEmpresa));
-            actualizarVistaPreviaEmpresa();
-            alert('Configuración guardada con éxito.');
-        }
-
-        function eliminarElemento(tipo, index) {
-            if(confirm('¿Está seguro de eliminar este registro?')) {
-                if(tipo === 'clientes') {
-                    clientes.splice(index, 1);
-                    localStorage.setItem('db_clientes', JSON.stringify(clientes));
-                } else if(tipo === 'articulos') {
-                    articulos.splice(index, 1);
-                    localStorage.setItem('db_articulos', JSON.stringify(articulos));
-                }
-                renderAll();
-            }
-        }
-
-        // --- LÓGICA DE PRESUPUESTOS ---
-        function updatePrecioSugerido() {
-            const idx = document.getElementById('pres-articulo').value;
-            if(idx !== "") {
-                document.getElementById('pres-precio').value = articulos[idx].precio;
-            } else {
-                document.getElementById('pres-precio').value = '';
-            }
-        }
-
-        function agregarArticuloAlPresupuesto() {
-            const artIdx = document.getElementById('pres-articulo').value;
-            const precio = parseFloat(document.getElementById('pres-precio').value);
-            const cantidad = parseInt(document.getElementById('pres-cantidad').value);
-
-            if(artIdx === "" || isNaN(precio) || isNaN(cantidad) || cantidad <= 0) {
-                alert('Por favor, seleccione un artículo, defina un precio válido y cantidad superior a 0.');
-                return;
-            }
-
-            const articuloOriginal = articulos[artIdx];
-            
-            presupuestoActual.items.push({
-                descripcion: articuloOriginal.nombre,
-                cantidad: cantidad,
-                precioUnitario: precio
-            });
-
-            actualizarTablaPresupuesto();
-            // Reset campos dinámicos
-            document.getElementById('pres-articulo').value = "";
-            document.getElementById('pres-precio').value = "";
-            document.getElementById('pres-cantidad').value = "1";
-        }
-
-        function removerItemPresupuesto(index) {
-            presupuestoActual.items.splice(index, 1);
-            actualizarTablaPresupuesto();
-        }
-
-        function actualizarVistaPreviaCliente() {
-            const idx = presupuestoActual.clienteId;
-            if(idx !== "") {
-                const cli = clientes[idx];
-                document.getElementById('preview-cli-nombre').innerText = cli.nombre;
-                document.getElementById('preview-cli-nit').innerText = `NIT: ${cli.nit}`;
-                document.getElementById('preview-cli-dir').innerText = cli.dir;
-                document.getElementById('preview-cli-ciudad-cp').innerText = `${cli.ciudad} ${cli.cp ? '- CP: ' + cli.cp : ''}`;
-                document.getElementById('preview-cli-contacto').innerText = `Tel: ${cli.tel} | ${cli.email}`;
-            } else {
-                document.getElementById('preview-cli-nombre').innerText = 'No se ha seleccionado cliente';
-                document.getElementById('preview-cli-nit').innerText = 'NIT: -';
-                document.getElementById('preview-cli-dir').innerText = '-';
-                document.getElementById('preview-cli-ciudad-cp').innerText = '-';
-                document.getElementById('preview-cli-contacto').innerText = '-';
-            }
-        }
-
-        function actualizarVistaPreviaEmpresa() {
-            document.getElementById('preview-emp-nombre').innerText = configEmpresa.nombre || 'Mi Empresa';
-            document.getElementById('preview-emp-nit').innerText = configEmpresa.nit || '-';
-            document.getElementById('preview-emp-dir').innerText = configEmpresa.dir || '-';
-            document.getElementById('preview-emp-ciudad').innerText = configEmpresa.ciudad || '-';
-            document.getElementById('preview-emp-tel').innerText = configEmpresa.tel || '-';
-            document.getElementById('preview-emp-email').innerText = configEmpresa.email || '-';
-            document.getElementById('preview-nota-garantia').innerText = configEmpresa.garantia || 'No especificado.';
-            document.getElementById('preview-nota-exclusiones').innerText = configEmpresa.exclusiones || 'No especificado.';
-        }
-
-        function actualizarTablaPresupuesto() {
-            const tbody = document.getElementById('preview-tabla-items');
-            tbody.innerHTML = '';
-
-            if(presupuestoActual.items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-400 italic">No hay artículos agregados</td></tr>`;
-                calcularTotales(0);
-                return;
-            }
-
-            let subtotalAcumulado = 0;
-
-            presupuestoActual.items.forEach((item, index) => {
-                const totalLinea = item.cantidad * item.precioUnitario;
-                subtotalAcumulado += totalLinea;
-
-                tbody.innerHTML += `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-2.5 text-slate-800 font-medium">${item.descripcion}</td>
-                        <td class="py-2.5 text-center text-slate-600">${item.cantidad}</td>
-                        <td class="py-2.5 text-right font-mono text-slate-600">${formatearMoneda(item.precioUnitario)}</td>
-                        <td class="py-2.5 text-right font-mono text-slate-900 font-semibold">${formatearMoneda(totalLinea)}</td>
-                        <td class="py-2.5 text-right print:hidden">
-                            <button onclick="removerItemPresupuesto(${index})" class="text-rose-500 hover:text-rose-700 transition px-2"><i class="fa-solid fa-xmark"></i></button>
-                        </td>
-                    </tr>
-                `;
-            });
-
-            calcularTotales(subtotalAcumulado);
-        }
-
-        function calcularTotales(subtotal) {
-            const iva = subtotal * 0.19;
-            const total = subtotal + iva;
-
-            document.getElementById('tot-subtotal').innerText = formatearMoneda(subtotal);
-            document.getElementById('tot-iva').innerText = formatearMoneda(iva);
-            document.getElementById('tot-final').innerText = formatearMoneda(total);
-        }
-
-        function limpiarPresupuesto() {
-            if(confirm('¿Desea vaciar el presupuesto actual?')) {
-                presupuestoActual.items = [];
-                presupuestoActual.clienteId = "";
-                document.getElementById('pres-cliente').value = "";
-                actualizarVistaPreviaCliente();
-                actualizarTablaPresupuesto();
-            }
-        }
-
-        // --- AUXILIARES ---
-        function formatearMoneda(valor) {
-            return new Intl.NumberFormat('es-CO', {
-                style: 'currency',
-                currency: 'COP',
-                minimumFractionDigits: 0
-            }).format(valor);
-        }
-    </script>
-</body>
-</html>
+                const eanNormal = (a.ean || '').toLowerCase();
+                if (a.nombre.toLowerCase().includes(busqueda) || eanNormal.includes(busqueda)) {
