@@ -3,471 +3,393 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema Avanzado de Presupuestos - LocalStorage</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Gestión Privada de Clientes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2, h3 {
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 8px;
+        }
+        
+        /* Pantalla de Login */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        .btn-google {
+            background-color: #4285F4;
+            color: white;
+            font-size: 16px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+        .btn-google:hover { background-color: #357ae8; }
+
+        /* Barra de Usuario */
+        .user-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #eef2f3;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; }
+
+        /* Formulario y Tablas */
+        form { display: grid; gap: 15px; margin-bottom: 30px; }
+        .form-group { display: flex; flex-direction: column; }
+        label { font-weight: bold; margin-bottom: 5px; }
+        input { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+        button { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        
+        .btn-primary { background-color: #3498db; color: white; }
+        .btn-success { background-color: #2ecc71; color: white; }
+        .btn-danger { background-color: #e74c3c; color: white; padding: 5px 10px; }
+        .btn-warning { background-color: #f39c12; color: white; padding: 5px 10px; margin-right: 5px; }
+        .btn-logout { background-color: #7f8c8d; color: white; padding: 6px 12px; }
+
+        .search-box { width: 100%; box-sizing: border-box; padding: 10px; font-size: 14px; border: 1px solid #ccc; border-radius: 4px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; }
+        
+        .history-section { background-color: #f9f9f9; padding: 15px; border-radius: 6px; border-left: 4px solid #7f8c8d; }
+        .deleted-item { color: #7f8c8d; font-style: italic; }
+        
+        /* Control de pantallas */
+        #appScreen { display: none; }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+<body>
 
-    <div class="flex h-screen overflow-hidden">
-        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between hidden md:flex shrink-0">
-            <div class="p-5">
-                <div class="flex items-center gap-3 px-2 py-3 border-b border-slate-700 mb-5">
-                    <i class="fa-solid fa-file-invoice-dollar text-2xl text-indigo-400"></i>
-                    <span class="text-xl font-bold tracking-wider">PresuApp Pro</span>
-                </div>
-                <nav class="space-y-1">
-                    <button onclick="switchTab('presupuestos')" id="btn-presupuestos" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg bg-indigo-600 text-white font-medium transition cursor-pointer">
-                        <i class="fa-solid fa-calculator w-5"></i> Crear Presupuesto
-                    </button>
-                    <button onclick="switchTab('clientes')" id="btn-clientes" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-                        <i class="fa-solid fa-users w-5"></i> Clientes
-                    </button>
-                    <button onclick="switchTab('articulos')" id="btn-articulos" class="tab-btn w-full flex items-center gap-3 px-4 py-3 text-left rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer">
-                        <i class="fa-solid fa-box-open w-5"></i> Inventario de Artículos
-                    </button>
-                </nav>
-            </div>
-            <div class="p-4 border-t border-slate-800 text-xs text-slate-500 text-center">
-                &copy; 2026 - Almacenamiento Local Activo
-            </div>
-        </aside>
-
-        <main class="flex-1 flex flex-col overflow-y-auto bg-slate-100">
-            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center shrink-0 sticky top-0 z-10">
-                <h1 id="page-title" class="text-2xl font-bold text-slate-900">Crear Presupuesto</h1>
-                <div class="flex items-center gap-4">
-                    <div class="flex items-center gap-2 text-sm text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">
-                        <i class="fa-solid fa-calendar-days text-indigo-500"></i>
-                        <span id="current-date"></span>
-                    </div>
-                    <button onclick="openConfigModal()" class="bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 p-2.5 rounded-full border border-slate-200 transition cursor-pointer" title="Configuración de la Empresa">
-                        <i class="fa-solid fa-gear text-lg"></i>
-                    </button>
-                </div>
-            </header>
-
-            <div class="p-8 max-w-7xl w-full mx-auto content-area">
-
-                <section id="view-presupuestos" class="tab-view space-y-6">
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        
-                        <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-xs border border-slate-200 space-y-4 self-start">
-                            <h3 class="text-lg font-semibold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-2">
-                                <i class="fa-solid fa-magnifying-glass text-indigo-500 text-sm"></i> Buscar y Añadir
-                            </h3>
-                            
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">1. Buscar Cliente</label>
-                                <div class="relative mb-2">
-                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-                                        <i class="fa-solid fa-user-lens text-xs"></i>
-                                    </span>
-                                    <input type="text" id="search-cliente-input" oninput="filtrarClientesPresupuesto()" class="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Escribe nombre o NIT...">
-                                </div>
-                                <select id="pres-cliente" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                    <option value="">-- Seleccione un cliente --</option>
-                                </select>
-                            </div>
-
-                            <hr class="border-slate-100">
-
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">2. Buscar Artículo</label>
-                                <div class="relative mb-2">
-                                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400">
-                                        <i class="fa-solid fa-barcode text-xs"></i>
-                                    </span>
-                                    <input type="text" id="search-articulo-input" oninput="filtrarArticulosPresupuesto()" class="w-full bg-slate-50 border border-slate-300 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Escribe nombre o código EAN...">
-                                </div>
-                                <select id="pres-articulo" onchange="updatePrecioSugerido()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                    <option value="">-- Seleccione un artículo --</option>
-                                </select>
-                            </div>
-                            
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Precio Unitario</label>
-                                    <input type="number" id="pres-precio" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="0.00">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Cantidad</label>
-                                    <input type="number" id="pres-cantidad" value="1" min="1" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                                </div>
-                            </div>
-                            <button onclick="agregarArticuloAlPresupuesto()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2.5 rounded-lg text-sm transition flex items-center justify-center gap-2 cursor-pointer">
-                                <i class="fa-solid fa-plus"></i> Agregar al Presupuesto
-                            </button>
-                        </div>
-
-                        <div class="lg:col-span-2 bg-white rounded-xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
-                            <div class="p-8 flex-1" id="invoice-print-area">
-                                <div class="flex justify-between items-start border-b-2 border-slate-100 pb-6 mb-6">
-                                    <div class="flex items-start gap-4">
-                                        <div id="wrapper-preview-logo" class="w-16 h-16 bg-slate-100 rounded-lg border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
-                                            <i id="fallback-logo-icon" class="fa-solid fa-building text-2xl text-slate-400"></i>
-                                            <img id="preview-emp-logo" class="w-full h-full object-contain hidden" alt="Logo">
-                                        </div>
-                                        <div>
-                                            <h2 id="preview-emp-nombre" class="text-xl font-bold text-slate-900">Nombre de la Empresa</h2>
-                                            <p class="text-sm text-slate-500 flex items-center gap-1 mt-1"><i class="fa-solid fa-id-card text-xs"></i> NIT: <span id="preview-emp-nit">-</span></p>
-                                            <p class="text-xs text-slate-500 mt-1">
-                                                <span id="preview-emp-dir">-</span>, <span id="preview-emp-ciudad">-</span>
-                                            </p>
-                                            <p class="text-xs text-slate-500"><i class="fa-solid fa-phone text-xs"></i> Tel: <span id="preview-emp-tel">-</span> | <i class="fa-solid fa-envelope text-xs"></i> <span id="preview-emp-email">-</span></p>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <span class="bg-indigo-50 text-indigo-700 font-bold px-3 py-1 rounded text-sm uppercase tracking-wider">PRESUPUESTO</span>
-                                        <p class="text-xs text-slate-400 mt-2">Fecha de Emisión</p>
-                                        <p id="preview-pres-fecha" class="text-sm font-medium text-slate-700">-</p>
-                                    </div>
-                                </div>
-
-                                <div class="bg-slate-50 rounded-lg p-4 mb-6 grid grid-cols-2 gap-4 text-sm border border-slate-100">
-                                    <div>
-                                        <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">CLIENTE</h4>
-                                        <p id="preview-cli-nombre" class="font-bold text-slate-800">No se ha seleccionado cliente</p>
-                                        <p id="preview-cli-nit" class="text-slate-600 text-xs">NIT: -</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <h4 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">DIRECCIÓN DE ENTREGA</h4>
-                                        <p id="preview-cli-dir" class="text-slate-600 text-xs">-</p>
-                                        <p id="preview-cli-ciudad-cp" class="text-slate-600 text-xs">-</p>
-                                        <p id="preview-cli-contacto" class="text-slate-600 text-xs">-</p>
-                                    </div>
-                                </div>
-
-                                <table class="w-full text-left text-sm mb-6">
-                                    <thead>
-                                        <tr class="border-b border-slate-300 text-slate-400 font-semibold text-xs tracking-wider uppercase">
-                                            <th class="py-2">Descripción / EAN</th>
-                                            <th class="py-2 text-center w-20">Cant.</th>
-                                            <th class="py-2 text-right w-32">Precio Unit.</th>
-                                            <th class="py-2 text-right w-32">Total</th>
-                                            <th class="py-2 w-10 print:hidden"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="preview-tabla-items" class="divide-y divide-slate-100">
-                                        <tr>
-                                            <td colspan="5" class="py-4 text-center text-slate-400 italic">No hay artículos agregados</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-
-                                <div class="flex justify-end border-t border-slate-200 pt-4 mb-6">
-                                    <div class="w-64 space-y-2 text-sm">
-                                        <div class="flex justify-between text-slate-600">
-                                            <span>Subtotal:</span>
-                                            <span id="tot-subtotal">$0.00</span>
-                                        </div>
-                                        <div class="flex justify-between text-slate-600">
-                                            <span>IVA (19%):</span>
-                                            <span id="tot-iva">$0.00</span>
-                                        </div>
-                                        <div class="flex justify-between text-slate-900 font-bold text-base border-t border-slate-200 pt-2">
-                                            <span>Total:</span>
-                                            <span id="tot-final">$0.00</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="border-t border-slate-100 pt-4 grid grid-cols-2 gap-4 text-xs text-slate-500 italic">
-                                    <div>
-                                        <h5 class="font-semibold text-slate-700 not-italic mb-1"><i class="fa-solid fa-shield-halved"></i> Términos de Garantía:</h5>
-                                        <p id="preview-nota-garantia">No configurada.</p>
-                                    </div>
-                                    <div>
-                                        <h5 class="font-semibold text-slate-700 not-italic mb-1"><i class="fa-solid fa-triangle-exclamation"></i> Exclusiones:</h5>
-                                        <p id="preview-nota-exclusiones">No configuradas.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="bg-slate-50 border-t border-slate-200 px-8 py-4 flex justify-between">
-                                <button onclick="limpiarPresupuesto()" class="text-sm font-medium text-rose-600 hover:text-rose-700 transition cursor-pointer">
-                                    <i class="fa-solid fa-trash-can"></i> Limpiar todo
-                                </button>
-                                <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2 cursor-pointer">
-                                    <i class="fa-solid fa-print"></i> Imprimir o Guardar PDF
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-
-                <section id="view-clientes" class="tab-view hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200">
-                        <h3 class="text-lg font-bold text-slate-900 mb-4">Añadir Nuevo Cliente</h3>
-                        <form id="form-cliente" onsubmit="guardarCliente(event)" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">NIT / Cédula</label>
-                                <input type="text" id="cli-nit" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Nombre Completo / Razón Social</label>
-                                <input type="text" id="cli-nombre" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Dirección</label>
-                                <input type="text" id="cli-dir" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Código Postal</label>
-                                <input type="text" id="cli-cp" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Ciudad</label>
-                                <input type="text" id="cli-ciudad" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Teléfono</label>
-                                <input type="tel" id="cli-tel" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Correo Electrónico</label>
-                                <input type="email" id="cli-email" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                            </div>
-                            <div class="md:col-span-3 flex justify-end pt-2">
-                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition flex items-center gap-2 cursor-pointer">
-                                    <i class="fa-solid fa-user-plus"></i> Registrar Cliente
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-                        <div class="p-5 border-b border-slate-100">
-                            <h4 class="font-bold text-slate-900">Listado de Clientes Registrados</h4>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left text-sm whitespace-nowrap">
-                                <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
-                                    <tr>
-                                        <th class="p-4">NIT</th>
-                                        <th class="p-4">Nombre</th>
-                                        <th class="p-4">Dirección / Ciudad</th>
-                                        <th class="p-4">Contacto</th>
-                                        <th class="p-4 text-center">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabla-clientes" class="divide-y divide-slate-100"></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-
-                <section id="view-articulos" class="tab-view hidden space-y-6">
-                    <div class="bg-white p-6 rounded-xl shadow-xs border border-slate-200">
-                        <h3 class="text-lg font-bold text-slate-900 mb-4">Añadir Nuevo Artículo al Inventario</h3>
-                        <form id="form-articulo" onsubmit="guardarArticulo(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Código EAN / Barras</label>
-                                <input type="text" id="art-ean" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej. 770123456789">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Descripción del Artículo / Servicio</label>
-                                <input type="text" id="art-nombre" required class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej. Computador Portátil Asus X515">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-600 mb-1">Precio Base (Antes de IVA)</label>
-                                <input type="number" id="art-precio" required min="0" step="any" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="0.00">
-                            </div>
-                            <div class="md:col-span-4 flex justify-end pt-2">
-                                <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition flex items-center gap-2 cursor-pointer">
-                                    <i class="fa-solid fa-plus"></i> Guardar en Inventario
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <div class="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden max-w-4xl">
-                        <div class="p-5 border-b border-slate-100">
-                            <h4 class="font-bold text-slate-900">Inventario Base Existente</h4>
-                        </div>
-                        <table class="w-full text-left text-sm">
-                            <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
-                                <tr>
-                                    <th class="p-4 w-44">Código EAN</th>
-                                    <th class="p-4">Descripción del Artículo</th>
-                                    <th class="p-4 text-right">Precio Base</th>
-                                    <th class="p-4 text-center w-24">Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tabla-articulos" class="divide-y divide-slate-100"></tbody>
-                        </table>
-                    </div>
-                </section>
-
-            </div>
-        </main>
+<div class="container">
+    <div id="loginScreen">
+        <h2>Gestión de Clientes</h2>
+        <p>Inicia sesión con tu cuenta de Google para acceder de forma segura a tus registros privados.</p>
+        <button class="btn-google" id="loginBtn">Iniciar sesión con Google</button>
     </div>
 
-    <div id="config-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center hidden z-50 transition-opacity">
-        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
-                <h3 class="text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-building text-indigo-400"></i> Configuración de Datos de Empresa</h3>
-                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white transition cursor-pointer text-xl"><i class="fa-solid fa-xmark"></i></button>
+    <div id="appScreen">
+        <div class="user-bar">
+            <div class="user-info">
+                <img id="userPhoto" class="user-avatar" src="" alt="Avatar">
+                <span id="userName">Cargando usuario...</span>
             </div>
-            <div class="p-6 overflow-y-auto space-y-6">
-                
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Nombre Comercial / Razón Social</label>
-                        <input type="text" id="emp-nombre" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-medium text-slate-600 mb-1">URL del Logo de la Empresa</label>
-                        <input type="url" id="emp-logo-url" oninput="previewLogoChange(this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="https://ejemplo.com/mi-logo.png o Base64 Data">
-                        <p class="text-[10px] text-slate-400 mt-1">Inserta un enlace directo de tu logo para que se renderice en el presupuesto.</p>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">NIT</label>
-                        <input type="text" id="emp-nit" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Teléfono</label>
-                        <input type="text" id="emp-tel" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Dirección</label>
-                        <input type="text" id="emp-dir" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Ciudad</label>
-                        <input type="text" id="emp-ciudad" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Código Postal</label>
-                        <input type="text" id="emp-cp" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Email de Contacto</label>
-                        <input type="email" id="emp-email" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
-                    </div>
-                </div>
+            <button class="btn-logout" id="logoutBtn">Cerrar Sesión</button>
+        </div>
 
-                <hr class="border-slate-200">
+        <h2>Registro de Clientes Privado</h2>
+        <form id="clientForm">
+            <input type="hidden" id="clientId">
+            <div class="form-group">
+                <label for="name">Nombre Completo:</label>
+                <input type="text" id="name" required placeholder="Ej. Juan Pérez">
+            </div>
+            <div class="form-group">
+                <label for="phone">Teléfono:</label>
+                <input type="tel" id="phone" required placeholder="Ej. 3001234567">
+            </div>
+            <div class="form-group">
+                <label for="email">Correo Electrónico:</label>
+                <input type="email" id="email" required placeholder="Ej. juan@correo.com">
+            </div>
+            <button type="submit" id="submitBtn" class="btn-success">Guardar Cliente</button>
+            <button type="button" id="cancelBtn" class="btn-primary" style="display:none;" onclick="resetForm()">Cancelar Edición</button>
+        </form>
 
-                <div class="space-y-4">
-                    <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-gavel text-indigo-500"></i> Notas y Cláusulas del Presupuesto</h4>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Tiempos y Condiciones de Garantía</label>
-                        <textarea id="nota-garantia" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej: 1 año de garantía..."></textarea>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Exclusiones de Garantía</label>
-                        <textarea id="nota-exclusiones" rows="3" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Ej: No cubre humedad ni golpes..."></textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex justify-end gap-3">
-                <button onclick="closeConfigModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 cursor-pointer">Cancelar</button>
-                <button onclick="guardarConfiguracion()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium flex items-center gap-2 cursor-pointer">
-                    <i class="fa-solid fa-floppy-disk"></i> Guardar Todo
-                </button>
-            </div>
+        <h2>Mi Base de Datos</h2>
+        <input type="text" id="search" class="search-box" placeholder="Buscar por nombre, teléfono o email en mis clientes...">
+
+        <table id="clientTable">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>Email</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="4" style="text-align:center;">Cargando tus datos seguros...</td></tr>
+            </tbody>
+        </table>
+
+        <div class="history-section">
+            <h3>Mi Historial de Registros Eliminados</h3>
+            <table id="historyTable">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Fecha de Eliminación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
         </div>
     </div>
+</div>
 
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+    import { 
+        getAuth, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged 
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { 
+        getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, where 
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    <style>
-        @media print {
-            body { background: white !important; color: black !important; }
-            aside, header, .print\:hidden, #config-modal, 
-            #view-presupuestos > div > div:first-child,
-            .bg-slate-50, .bg-slate-100 {
-                display: none !important;
-            }
-            main { overflow: visible !important; height: auto !important; background: transparent !important; }
-            .content-area { padding: 0 !important; max-width: 100% !important; width: 100% !important; }
-            #invoice-print-area { border: none !important; padding: 0 !important; box-shadow: none !important; width: 100% !important; }
-            tr { page-break-inside: avoid; }
+    // Configuración con tus credenciales actuales (presupuesto-f8a31)
+    const firebaseConfig = {
+        apiKey: "AIzaSyC5EbSzBU5dBLm55fXu1ZGa_H_3bIgGq9M",
+        authDomain: "presupuesto-f8a31.firebaseapp.com",
+        projectId: "presupuesto-f8a31",
+        storageBucket: "presupuesto-f8a31.firebasestorage.app",
+        messagingSenderId: "1003203932379",
+        appId: "1:1003203932379:web:c15380bcf4450bbd4a5cfe",
+        measurementId: "G-Q3LLR5NP2Z"
+    };
+
+    // Inicializar Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    // Elementos del DOM
+    const loginScreen = document.getElementById('loginScreen');
+    const appScreen = document.getElementById('appScreen');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userNameSpan = document.getElementById('userName');
+    const userPhotoImg = document.getElementById('userPhoto');
+    
+    const clientForm = document.getElementById('clientForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const searchInput = document.getElementById('search');
+
+    let currentUser = null;
+    let localClientsArray = [];
+    let unsubscribeClients = null;
+    let unsubscribeHistory = null;
+
+    // --- AUTENTICACIÓN: LOGIN Y LOGOUT ---
+    loginBtn.addEventListener('click', async () => {
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (error) {
+            console.error("Error al autenticar con Google:", error);
+            alert("No se pudo iniciar sesión. Verifica la consola.");
         }
-    </style>
+    });
 
-    <script>
-        // --- BASE DE DATOS LOCALSTORAGE ---
-        let clientes = JSON.parse(localStorage.getItem('db_clientes')) || [];
-        let articulos = JSON.parse(localStorage.getItem('db_articulos')) || [];
-        let configEmpresa = JSON.parse(localStorage.getItem('db_config')) || {
-            nombre: 'Mi Empresa S.A.S.', logoUrl: '', nit: '900.123.456-1', tel: '300 123 4567',
-            dir: 'Calle 10 # 5-20', ciudad: 'Mosquera', cp: '250040', email: 'contacto@miempresa.com',
-            garantia: 'Garantía estándar de 6 meses en piezas y mano de obra válida desde la entrega.',
-            exclusiones: 'La garantía queda anulada si el producto muestra señales de humedad, golpes o manipulación ajena.'
-        };
+    logoutBtn.addEventListener('click', () => {
+        signOut(auth).then(() => {
+            // Limpiar listeners al salir
+            if (unsubscribeClients) unsubscribeClients();
+            if (unsubscribeHistory) unsubscribeHistory();
+        });
+    });
 
-        // Estado transitorio del presupuesto
-        let presupuestoActual = {
-            clienteId: '',
-            items: [] // { descripcion, cantidad, precioUnitario, ean }
-        };
+    // Observador del estado de autenticación
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            currentUser = user;
+            userNameSpan.textContent = user.displayName;
+            userPhotoImg.src = user.photoURL || 'https://via.placeholder.com/32';
+            
+            loginScreen.style.display = 'none';
+            appScreen.style.display = 'block';
+            
+            // Activar las consultas en tiempo real filtradas por el usuario logueado
+            startRealtimeListeners(user.uid);
+        } else {
+            currentUser = null;
+            loginScreen.style.display = 'flex';
+            appScreen.style.display = 'none';
+        }
+    });
 
-        // --- INICIALIZACIÓN DE LA APP ---
-        document.addEventListener('DOMContentLoaded', () => {
-            // Setea fecha actual en el banner superior e interno
-            const hoy = new Date();
-            document.getElementById('current-date').innerText = hoy.toLocaleDateString('es-CO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-            document.getElementById('preview-pres-fecha').innerText = hoy.toLocaleDateString('es-CO');
-
-            // Cargar configuraciones iniciales
-            cargarInputsConfig();
-            renderAll();
-
-            // Escuchar el evento de cambio de cliente
-            document.getElementById('pres-cliente').addEventListener('change', (e) => {
-                presupuestoActual.clienteId = e.target.value;
-                actualizarVistaPreviaCliente();
+    // --- CONSULTAS FILTRADAS POR USUARIO (SEGURIDAD) ---
+    function startRealtimeListeners(uid) {
+        // Consultar solo clientes donde 'userId' coincida con el usuario actual
+        const qClients = query(collection(db, "clientes"), where("userId", "==", uid));
+        unsubscribeClients = onSnapshot(qClients, (snapshot) => {
+            localClientsArray = [];
+            snapshot.forEach((doc) => {
+                localClientsArray.push({ id: doc.id, ...doc.data() });
             });
+            renderClientTable(localClientsArray);
         });
 
-        // --- SISTEMA DE PESTAÑAS ---
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-indigo-600', 'text-white', 'font-medium');
-                btn.classList.add('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
-            });
-
-            document.getElementById(`view-${tabId}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`btn-${tabId}`);
-            if(activeBtn) {
-                activeBtn.classList.add('bg-indigo-600', 'text-white', 'font-medium');
-                activeBtn.classList.remove('text-slate-400', 'hover:bg-slate-800', 'hover:text-white');
+        // Consultar solo historial donde 'userId' coincida con el usuario actual
+        const qHistory = query(collection(db, "historial_eliminados"), where("userId", "==", uid));
+        unsubscribeHistory = onSnapshot(qHistory, (snapshot) => {
+            const historyTableBody = document.querySelector('#historyTable tbody');
+            historyTableBody.innerHTML = '';
+            
+            if(snapshot.empty) {
+                historyTableBody.innerHTML = `<tr><td colspan="4" style="text-align:center;" class="deleted-item">El historial está vacío.</td></tr>`;
+                return;
             }
 
-            const titles = { presupuestos: 'Crear Presupuesto', clientes: 'Gestión de Clientes', articulos: 'Inventario de Artículos' };
-            document.getElementById('page-title').innerText = titles[tabId] || 'Panel Principal';
-        }
-
-        // --- CONTROLADORES DE MODAL MODERNO ---
-        function openConfigModal() {
-            document.getElementById('config-modal').classList.remove('hidden');
-        }
-        function closeConfigModal() {
-            document.getElementById('config-modal').classList.add('hidden');
-        }
-
-        // --- FILTROS Y BUSCADORES DE LA PANTALLA PRINCIPAL ---
-        function filtrarClientesPresupuesto() {
-            const busqueda = document.getElementById('search-cliente-input').value.toLowerCase().trim();
-            const selectCli = document.getElementById('pres-cliente');
-            
-            selectCli.innerHTML = '<option value="">-- Seleccione un cliente --</option>';
-            clientes.forEach((c, index) => {
-                if (c.nombre.toLowerCase().includes(busqueda) || c.nit.includes(busqueda)) {
-                    selectCli.innerHTML += `<option value="${index}">${c.nombre} [NIT: ${c.nit}]</option>`;
-                }
+            snapshot.forEach((doc) => {
+                const item = doc.data();
+                historyTableBody.innerHTML += `
+                    <tr class="deleted-item">
+                        <td>${item.name}</td>
+                        <td>${item.phone}</td>
+                        <td>${item.email}</td>
+                        <td>${item.deletedAt}</td>
+                    </tr>
+                `;
             });
+        });
+    }
+
+    // --- ACCIONES DEL FORMULARIO (Crear / Editar) ---
+    clientForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser) return;
+        
+        const id = document.getElementById('clientId').value;
+        const name = document.getElementById('name').value;
+        const phone = document.getElementById('phone').value;
+        const email = document.getElementById('email').value;
+
+        // Se incluye obligatoriamente el 'userId' del usuario autenticado
+        const clientData = { 
+            name, 
+            phone, 
+            email,
+            userId: currentUser.uid 
+        };
+
+        try {
+            if (id) {
+                const docRef = doc(db, "clientes", id);
+                await updateDoc(docRef, clientData);
+            } else {
+                await addDoc(collection(db, "clientes"), clientData);
+            }
+            resetForm();
+        } catch (error) {
+            console.error("Error al guardar datos:", error);
+            alert("Error al escribir en la base de datos.");
+        }
+    });
+
+    window.editClient = function(id) {
+        const client = localClientsArray.find(c => c.id === id);
+        if (client) {
+            document.getElementById('clientId').value = client.id;
+            document.getElementById('name').value = client.name;
+            document.getElementById('phone').value = client.phone;
+            document.getElementById('email').value = client.email;
+            
+            submitBtn.textContent = "Actualizar Cliente";
+            submitBtn.className = "btn-warning";
+            cancelBtn.style.display = "inline-block";
+        }
+    }
+
+    window.deleteClient = async function(id) {
+        const client = localClientsArray.find(c => c.id === id);
+        if (client && currentUser) {
+            if (confirm(`¿Eliminar a ${client.name}? Se guardará en tu historial.`)) {
+                try {
+                    // Guardar en historial asignándole tu userId para proteger la privacidad
+                    await addDoc(collection(db, "historial_eliminados"), {
+                        name: client.name,
+                        phone: client.phone,
+                        email: client.email,
+                        deletedAt: new Date().toLocaleString(),
+                        userId: currentUser.uid
+                    });
+
+                    // Eliminar de activos
+                    await deleteDoc(doc(db, "clientes", id));
+                } catch (error) {
+                    console.error("Error al borrar:", error);
+                }
+            }
+        }
+    }
+
+    function renderClientTable(data) {
+        const clientTableBody = document.querySelector('#clientTable tbody');
+        clientTableBody.innerHTML = '';
+
+        if (data.length === 0) {
+            clientTableBody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No tienes clientes registrados.</td></tr>`;
+            return;
         }
 
-        function filtrarArticulosPresupuesto() {
-            const busqueda = document.getElementById('search-articulo-input').value.toLowerCase().trim();
-            const selectArt = document.getElementById('pres-articulo');
-            
-            selectArt.innerHTML = '<option value="">-- Seleccione un artículo --</option>';
-            articulos.forEach((a, index) => {
-                const eanNormal = (a.ean || '').toLowerCase();
-                if (a.nombre.toLowerCase().includes(busqueda) || eanNormal.includes(busqueda)) {
+        data.forEach(client => {
+            clientTableBody.innerHTML += `
+                <tr>
+                    <td>${client.name}</td>
+                    <td>${client.phone}</td>
+                    <td>${client.email}</td>
+                    <td>
+                        <button class="btn-warning" onclick="editClient('${client.id}')">Modificar</button>
+                        <button class="btn-danger" onclick="deleteClient('${client.id}')">Eliminar</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    searchInput.addEventListener('input', (e) => {
+        const queryText = e.target.value.toLowerCase();
+        const filtered = localClientsArray.filter(c => 
+            c.name.toLowerCase().includes(queryText) || 
+            c.phone.toLowerCase().includes(queryText) || 
+            c.email.toLowerCase().includes(queryText)
+        );
+        renderClientTable(filtered);
+    });
+
+    window.resetForm = function() {
+        clientForm.reset();
+        document.getElementById('clientId').value = '';
+        submitBtn.textContent = "Guardar Cliente";
+        submitBtn.className = "btn-success";
+        cancelBtn.style.display = "none";
+    }
+</script>
+
+</body>
+</html>
